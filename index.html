@@ -1,11 +1,113 @@
 <!doctype html>
-<html lang="en">
+<html lang="ka">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Document</title>
+    <meta
+      name="description"
+      content="შეუერთდი მეკობრეების საზღვაო ბრძოლას, დაამარცხე მოწინააღმდეგე გემები და მოიპოვე განძი."
+    />
+    <title>მეკობრეები — განძის ბრძოლა</title>
     <link rel="stylesheet" href="style.css" />
     <script src="script.js" defer></script>
   </head>
-  <body></body>
+  <body>
+    <main class="game-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="მეკობრეები — მთავარი">
+          <span class="brand-mark" aria-hidden="true">☠</span>
+          <span>ზღვის <strong>მეკობრეები</strong></span>
+        </a>
+        <div class="topbar-note"><span class="live-dot"></span> ღია ზღვაში ბრძოლა</div>
+      </header>
+
+      <section class="intro" aria-labelledby="game-title">
+        <p class="eyebrow"><span>✦</span> დიდი საზღვაო თავგადასავალი <span>✦</span></p>
+        <h1 id="game-title">განძის <span>ბრძოლა</span></h1>
+        <p class="intro-copy">დაამიზნე, ისროლე და გახდი შვიდი ზღვის ლეგენდა.</p>
+      </section>
+
+      <section class="battle" aria-label="საზღვაო ბრძოლის არენა">
+        <div class="scoreboard">
+          <article class="captain-card player-card">
+            <div class="captain-avatar" aria-hidden="true">🏴‍☠️</div>
+            <div class="captain-info">
+              <span class="captain-label">შენი გემი</span>
+              <strong>შავი მარგალიტი</strong>
+              <div class="health-track" aria-label="შენი გემის სიცოცხლე">
+                <span id="player-health" class="health-fill"></span>
+              </div>
+            </div>
+            <div class="treasure">
+              <span aria-hidden="true">💰</span>
+              <span id="player-treasure">0</span>
+            </div>
+          </article>
+
+          <div class="level-badge">
+            <span>ეტაპი</span>
+            <strong id="level-number">01</strong>
+          </div>
+
+          <article class="captain-card enemy-card">
+            <div class="captain-info">
+              <span class="captain-label">მოწინააღმდეგე</span>
+              <strong id="enemy-name">მრისხანე წვერი</strong>
+              <div class="health-track" aria-label="მოწინააღმდეგე გემის სიცოცხლე">
+                <span id="enemy-health" class="health-fill"></span>
+              </div>
+            </div>
+            <div class="treasure">
+              <span aria-hidden="true">💰</span>
+              <span id="enemy-treasure">0</span>
+            </div>
+            <div class="captain-avatar enemy-avatar" aria-hidden="true">🦜</div>
+          </article>
+        </div>
+
+        <div class="sea-frame">
+          <canvas id="battlefield" aria-label="საზღვაო ბრძოლის არენა. გამოიყენე ისრიანი ღილაკები და Space.">
+            შენი ბრაუზერი თამაშის გამოსახვას ვერ ახერხებს.
+          </canvas>
+
+          <div id="game-overlay" class="game-overlay">
+            <div class="overlay-card">
+              <div class="overlay-icon" aria-hidden="true">⚓</div>
+              <p class="overlay-kicker">გაისმა ზარბაზნის ხმა...</p>
+              <h2 id="overlay-title">ზღვა გეძახის, კაპიტანო!</h2>
+              <p id="overlay-text">ჩაძირე მოწინააღმდეგის გემი და წაიღე მისი განძი.</p>
+              <button id="start-button" class="primary-button" type="button">
+                <span>დაიწყე ბრძოლა</span><span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+          <div class="battle-caption"><span class="caption-dot"></span><span id="battle-status">მზადაა ბრძოლისთვის</span></div>
+          <div class="round-chip">⚔ <span id="round-status">მზადება</span></div>
+        </div>
+
+        <div class="controls-bar">
+          <div class="control-hint">
+            <span class="key-group"><kbd>↑</kbd><kbd>↓</kbd></span>
+            <span>გემის მართვა</span>
+          </div>
+          <div class="control-hint">
+            <span class="key-group"><kbd>←</kbd><kbd>→</kbd></span>
+            <span>ზარბაზნის დამიზნება</span>
+          </div>
+          <div class="control-hint">
+            <kbd class="space-key">SPACE</kbd>
+            <span>გასროლა</span>
+          </div>
+          <button id="restart-button" class="restart-button" type="button" aria-label="თამაშის თავიდან დაწყება">
+            <span aria-hidden="true">↻</span> თავიდან
+          </button>
+        </div>
+      </section>
+
+      <footer class="footer-note">
+        <span aria-hidden="true">✦</span> ყოველი გამარჯვება ახალ გემს და მეტ განძს მოგიტანს
+        <span aria-hidden="true">✦</span>
+      </footer>
+    </main>
+  </body>
 </html>
