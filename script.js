@@ -17,10 +17,86 @@ const WIDTH = 960;
 const HEIGHT = 520;
 const MAX_HEALTH = 100;
 const RELOAD_DURATION = 2.35;
-const enemyNames = ['მრისხანე წვერი', 'წითელი ფალკონი', 'მოჩვენება', 'ზღვის მგელი', 'შავი დრაკონი'];
+const enemyFleets = [
+  {
+    name: 'მრისხანე წვერი',
+    hull: '#49322a',
+    trim: '#a64c38',
+    plank: 'rgba(214, 173, 103, 0.55)',
+    sail: '#eee5d3',
+    flag: '#a64c38',
+    size: 1,
+    sea: {
+      sky: ['#c6b89a', '#92a49a', '#527d7c', '#244650'],
+      water: ['rgba(43, 91, 89, 0.16)', 'rgba(30, 79, 83, 0.3)', 'rgba(13, 39, 49, 0.58)'],
+      glow: ['rgba(255, 225, 175, 0.75)', 'rgba(255, 214, 168, 0.24)'],
+      light: '#f4ddb1',
+    },
+  },
+  {
+    name: 'წითელი ფალკონი',
+    hull: '#263d46',
+    trim: '#b94f3f',
+    plank: 'rgba(180, 203, 193, 0.48)',
+    sail: '#d8d8c8',
+    flag: '#bd4638',
+    size: 1.04,
+    sea: {
+      sky: ['#b8d4c8', '#79a7a5', '#3b7d83', '#183d50'],
+      water: ['rgba(36, 104, 111, 0.18)', 'rgba(22, 76, 91, 0.34)', 'rgba(10, 34, 52, 0.62)'],
+      glow: ['rgba(255, 232, 183, 0.72)', 'rgba(255, 220, 180, 0.2)'],
+      light: '#f5e1b5',
+    },
+  },
+  {
+    name: 'მოჩვენება',
+    hull: '#41434b',
+    trim: '#87949a',
+    plank: 'rgba(205, 217, 218, 0.5)',
+    sail: '#cbd2d5',
+    flag: '#373b4d',
+    size: 0.96,
+    sea: {
+      sky: ['#78869a', '#5a7088', '#354e6a', '#172c43'],
+      water: ['rgba(47, 77, 111, 0.24)', 'rgba(28, 54, 84, 0.39)', 'rgba(9, 24, 45, 0.7)'],
+      glow: ['rgba(198, 219, 239, 0.54)', 'rgba(167, 199, 224, 0.18)'],
+      light: '#d9e3eb',
+    },
+  },
+  {
+    name: 'ზღვის მგელი',
+    hull: '#354337',
+    trim: '#c18a48',
+    plank: 'rgba(220, 190, 133, 0.52)',
+    sail: '#e5d7b6',
+    flag: '#967039',
+    size: 1.08,
+    sea: {
+      sky: ['#e1a271', '#b77b70', '#596779', '#203e54'],
+      water: ['rgba(64, 87, 105, 0.2)', 'rgba(33, 66, 88, 0.36)', 'rgba(12, 31, 49, 0.68)'],
+      glow: ['rgba(255, 188, 124, 0.7)', 'rgba(255, 151, 110, 0.2)'],
+      light: '#ffe0aa',
+    },
+  },
+  {
+    name: 'შავი დრაკონი',
+    hull: '#29272b',
+    trim: '#8e3b35',
+    plank: 'rgba(193, 150, 126, 0.48)',
+    sail: '#c7b9aa',
+    flag: '#6f292d',
+    size: 1.02,
+    sea: {
+      sky: ['#667583', '#4b5a6c', '#303f56', '#14283a'],
+      water: ['rgba(50, 74, 94, 0.24)', 'rgba(26, 48, 69, 0.4)', 'rgba(7, 20, 36, 0.72)'],
+      glow: ['rgba(222, 209, 196, 0.48)', 'rgba(190, 184, 183, 0.16)'],
+      light: '#ddd6cc',
+    },
+  },
+];
 const keys = new Set();
 const player = { x: 580, y: 395, health: MAX_HEALTH, treasure: 0, aim: 0 };
-const enemy = { x: 760, y: 270, health: MAX_HEALTH, treasure: 85, cooldown: 1.4, aim: Math.PI };
+const enemy = { x: 760, y: 270, health: MAX_HEALTH, maxHealth: MAX_HEALTH, treasure: 85, cooldown: 1.4, aim: Math.PI };
 const sideCannons = [
   { x: 715, y: 430, scale: 1 },
   { x: 789, y: 457, scale: 1 },
@@ -37,6 +113,10 @@ let screenShake = 0;
 let elapsed = 0;
 let lastFrame = 0;
 
+function currentEnemyFleet() {
+  return enemyFleets[(level - 1) % enemyFleets.length];
+}
+
 function resizeCanvas() {
   const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
   canvas.width = WIDTH * pixelRatio;
@@ -46,11 +126,11 @@ function resizeCanvas() {
 
 function updateHud() {
   playerHealthBar.style.width = `${Math.max(0, player.health)}%`;
-  enemyHealthBar.style.width = `${Math.max(0, enemy.health)}%`;
+  enemyHealthBar.style.width = `${Math.max(0, enemy.health / enemy.maxHealth * 100)}%`;
   playerTreasureText.textContent = player.treasure;
   enemyTreasureText.textContent = enemy.treasure;
   levelText.textContent = String(level).padStart(2, '0');
-  enemyNameText.textContent = enemyNames[(level - 1) % enemyNames.length];
+  enemyNameText.textContent = currentEnemyFleet().name;
 }
 
 function setOverlay(title, message, buttonText) {
@@ -62,7 +142,8 @@ function setOverlay(title, message, buttonText) {
 
 function beginBattle() {
   player.health = MAX_HEALTH;
-  enemy.health = MAX_HEALTH;
+  enemy.maxHealth = MAX_HEALTH + (level - 1) * 15;
+  enemy.health = enemy.maxHealth;
   enemy.treasure = 60 + level * 25;
   player.y = 395;
   enemy.x = 860;
@@ -444,21 +525,22 @@ function drawSmallIsland(x, y, scale) {
 }
 
 function drawSea() {
+  const sea = currentEnemyFleet().sea;
   const sky = ctx.createLinearGradient(0, 0, 0, HEIGHT);
-  sky.addColorStop(0, '#c6b89a');
-  sky.addColorStop(0.3, '#92a49a');
-  sky.addColorStop(0.55, '#527d7c');
-  sky.addColorStop(1, '#244650');
+  sky.addColorStop(0, sea.sky[0]);
+  sky.addColorStop(0.3, sea.sky[1]);
+  sky.addColorStop(0.55, sea.sky[2]);
+  sky.addColorStop(1, sea.sky[3]);
   ctx.fillStyle = sky;
   ctx.fillRect(0, 0, WIDTH, HEIGHT);
 
   const sunGlow = ctx.createRadialGradient(695, 85, 8, 695, 85, 118);
-  sunGlow.addColorStop(0, 'rgba(255, 225, 175, 0.75)');
-  sunGlow.addColorStop(0.3, 'rgba(255, 214, 168, 0.24)');
+  sunGlow.addColorStop(0, sea.glow[0]);
+  sunGlow.addColorStop(0.3, sea.glow[1]);
   sunGlow.addColorStop(1, 'rgba(255, 214, 168, 0)');
   ctx.fillStyle = sunGlow;
   ctx.fillRect(570, 0, 250, 205);
-  ctx.fillStyle = '#f4ddb1';
+  ctx.fillStyle = sea.light;
   ctx.beginPath();
   ctx.arc(695, 85, 22, 0, Math.PI * 2);
   ctx.fill();
@@ -517,9 +599,9 @@ function drawSea() {
   drawPalm(938, 157, 0.72, '#2b4534');
 
   const water = ctx.createLinearGradient(0, 166, 0, HEIGHT);
-  water.addColorStop(0, 'rgba(43, 91, 89, 0.16)');
-  water.addColorStop(0.42, 'rgba(30, 79, 83, 0.3)');
-  water.addColorStop(1, 'rgba(13, 39, 49, 0.58)');
+  water.addColorStop(0, sea.water[0]);
+  water.addColorStop(0.42, sea.water[1]);
+  water.addColorStop(1, sea.water[2]);
   ctx.fillStyle = water;
   ctx.fillRect(0, 166, WIDTH, HEIGHT - 166);
 
@@ -551,7 +633,8 @@ function drawSea() {
 }
 
 function drawShip(ship, facing, isEnemy) {
-  const shipScale = isEnemy ? 0.72 + Math.max(0, ship.y - 250) * 0.0007 : 1;
+  const fleet = isEnemy ? currentEnemyFleet() : null;
+  const shipScale = isEnemy ? (0.72 + Math.max(0, ship.y - 250) * 0.0007) * fleet.size : 1;
   ctx.save();
   ctx.translate(ship.x, ship.y);
   ctx.scale(facing * shipScale, shipScale);
@@ -575,7 +658,7 @@ function drawShip(ship, facing, isEnemy) {
     }
   }
 
-  ctx.fillStyle = isEnemy ? '#49322a' : '#59432e';
+  ctx.fillStyle = isEnemy ? fleet.hull : '#59432e';
   ctx.strokeStyle = '#2c2922';
   ctx.lineWidth = 3;
   ctx.beginPath();
@@ -589,7 +672,7 @@ function drawShip(ship, facing, isEnemy) {
   ctx.fill();
   ctx.stroke();
 
-  ctx.strokeStyle = 'rgba(214, 173, 103, 0.55)';
+  ctx.strokeStyle = isEnemy ? fleet.plank : 'rgba(214, 173, 103, 0.55)';
   ctx.lineWidth = 2;
   for (let plank = -49; plank <= 47; plank += 18) {
     ctx.beginPath();
@@ -597,13 +680,13 @@ function drawShip(ship, facing, isEnemy) {
     ctx.lineTo(plank + 20, 20);
     ctx.stroke();
   }
-  ctx.fillStyle = isEnemy ? '#a64c38' : '#c08e45';
+  ctx.fillStyle = isEnemy ? fleet.trim : '#c08e45';
   ctx.fillRect(-53, 0, 106, 7);
   ctx.fillStyle = '#e6d6ad';
   ctx.fillRect(-14, -52, 4, 55);
   ctx.fillRect(30, -37, 3, 40);
 
-  ctx.fillStyle = isEnemy ? '#eee5d3' : '#f1e7cf';
+  ctx.fillStyle = isEnemy ? fleet.sail : '#f1e7cf';
   ctx.beginPath();
   ctx.moveTo(-9, -49);
   ctx.lineTo(-9, -8);
@@ -616,13 +699,20 @@ function drawShip(ship, facing, isEnemy) {
   ctx.lineTo(26, -9);
   ctx.closePath();
   ctx.fill();
-  ctx.fillStyle = isEnemy ? '#a64c38' : '#b64a36';
+  ctx.fillStyle = isEnemy ? fleet.flag : '#b64a36';
   ctx.beginPath();
   ctx.moveTo(32, -34);
   ctx.lineTo(58, -28);
   ctx.lineTo(32, -20);
   ctx.closePath();
   ctx.fill();
+  if (isEnemy) {
+    ctx.fillStyle = fleet.sail;
+    ctx.beginPath();
+    ctx.arc(31, -34, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillRect(29, -29, 4, 1.5);
+  }
   ctx.fillStyle = '#27251f';
   ctx.beginPath();
   ctx.moveTo(-24, -45);
@@ -653,7 +743,7 @@ function drawShip(ship, facing, isEnemy) {
   ctx.moveTo(-27, 0);
   ctx.lineTo(0, 0);
   ctx.stroke();
-  ctx.strokeStyle = isEnemy ? '#d17b54' : '#e1b45f';
+  ctx.strokeStyle = isEnemy ? fleet.trim : '#e1b45f';
   ctx.lineWidth = 3;
   ctx.beginPath();
   ctx.moveTo(-22, -2);
